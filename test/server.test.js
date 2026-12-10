@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {createSession,authenticated,prepare} from '../lib/server.js';
+process.env.SUPABASE_URL='https://test.supabase.co';process.env.SUPABASE_SECRET_KEY='test';process.env.ADMIN_PASSWORD='test-password-with-20-characters';process.env.SESSION_SECRET='test-secret-with-at-least-32-characters';
+test('서명 세션 검증 및 변조 거부',()=>{let cookie;createSession({setHeader:(k,v)=>cookie=v});const c=cookie.split(';')[0];assert.equal(authenticated({headers:{cookie:c}}),true);assert.equal(authenticated({headers:{cookie:c+'x'}}),false);assert.equal(authenticated({headers:{}}),false);});
+test('다른 사이트 POST 거부',()=>{const res={setHeader(){},status(n){assert.equal(n,403);return this},json(){}};assert.equal(prepare({method:'POST',headers:{host:'example.com',origin:'https://other.com','content-type':'application/json'}},res),false);});
